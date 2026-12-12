@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="Dino-512.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Dino Balanta</title>
@@ -244,6 +247,11 @@ function startQuiz(){quizList=[...quizByLevel[getLevel('quiz')]];shuffle(quizLis
 function showQ(){let area=document.getElementById('gameArea');quizTries=2;triesLeft=2;updateLives();let lv=getLevel('quiz');if(qi>=quizList.length){let total=quizList.length;if(quizCorrectCount>=total){if(lv==1&&!unlocked.quiz.includes(2)){unlocked.quiz.push(2);showToast("DESBLOQUEASTE NORMAL!");}if(lv==2&&!unlocked.quiz.includes(3)){unlocked.quiz.push(3);showToast("DESBLOQUEASTE DIFÍCIL!");}showWin("Acertaste TODAS as "+total+"!");}else{showLose("Fizeste "+quizCorrectCount+"/"+total+"!");document.getElementById('loseArea').innerHTML=`<div class="loseBox"><b>NÃO DESBLOQUEASTE!</b><br>Fizeste ${quizCorrectCount}/${total}!</div>`;document.getElementById('onlyRetryArea').innerHTML=`<div class="smallRow"><button class="retry" onclick="playAgain()">🔄 Outra vez</button></div>`;}area.innerHTML=`<h3 class="quizBigTitle">Fim! ${quizCorrectCount}/${quizList.length} certas!</h3>`;return;}let q=quizList[qi];let opts=q.o.map((txt,idx)=>({txt,isRight:idx===q.a}));shuffle(opts);currentCorrect=opts.findIndex(o=>o.isRight);area.innerHTML=`<p class="quizBigTitle">Quiz ${levelName(lv,'quiz')} • Pergunta ${qi+1} de ${quizList.length} • Certas: ${quizCorrectCount}</p><h3 class="quizBigQ">${q.q}</h3>`+opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="checkQuiz(${i},this)">${o.txt}</button>`).join('')+`<div id="quizFeedback" class="quizFeedback"></div>`;}
 function checkQuiz(i,btn){if(gameOver||isPaused||btn.classList.contains('wrong')||btn.classList.contains('correct'))return;let q=quizList[qi];let fb=document.getElementById('quizFeedback');let allBtns=document.querySelectorAll('.opt');if(i===currentCorrect){btn.classList.add('correct');addScore(80);quizCorrectCount++;fb.className='quizFeedback ok';fb.style.display='block';fb.innerHTML=`CERTO! +${80*getLevel('quiz')*3} pts!`;speakMotivation("Certo! Muito bem!");setTimeout(()=>{if(!gameOver){qi++;showQ();}},1000);}else{btn.classList.add('wrong');quizTries--;triesLeft=quizTries;updateLives();if(quizTries>0){fb.className='quizFeedback warn';fb.style.display='block';fb.innerHTML=`Errado! Tenta outra vez!`;speakMotivation("Errado! Tenta outra vez!");}else{allBtns[currentCorrect].classList.add('correct');fb.className='quizFeedback bad';fb.style.display='block';fb.innerHTML=`A certa é: ${q.o[q.a]}`;setTimeout(()=>{if(!gameOver){qi++;showQ();}},1600);}}}
 renderMenu();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
